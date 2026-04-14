@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, memo } from 'react'
 import './App.css'
 import {
   sfxPageLoad, sfxRefresh, sfxTinkle, sfxHover,
@@ -6,10 +6,19 @@ import {
   toggleMusic, unlockAudio,
 } from './sounds.js'
 
+const API_KEY   = 'e1f10a1e78da46f5b10a1e78da96f525'
+const STATION_ID = 'IJGISO1'
 const API_URL =
-  'https://api.weather.com/v2/pws/observations/current?apiKey=e1f10a1e78da46f5b10a1e78da96f525&stationId=IJGISO1&numericPrecision=decimal&format=json&units=m'
+  `https://api.weather.com/v2/pws/observations/current?apiKey=${API_KEY}&stationId=${STATION_ID}&numericPrecision=decimal&format=json&units=m`
+const HISTORY_URL =
+  `https://api.weather.com/v2/pws/observations/all/1day?apiKey=${API_KEY}&stationId=${STATION_ID}&numericPrecision=decimal&format=json&units=m`
 
 const REFRESH_INTERVAL = 60_000
+const HISTORY_INTERVAL = 5 * 60_000
+
+const fmt0 = (v) => v.toFixed(0)
+const fmt1 = (v) => v.toFixed(1)
+const fmt2 = (v) => v.toFixed(2)
 const SPARKLE_CHARS = ['✦', '✧', '★', '✨', '⋆', '·', '✫', '✬']
 const VISITOR_COUNT = 1337042
 
@@ -157,6 +166,53 @@ function MusicToggle() {
   )
 }
 
+// ---- Sparkline (inline SVG, no deps) ----
+const Sparkline = memo(function Sparkline({ points, color = '#FF6EC7', unit = '', format = (v) => v.toFixed(1), caption = 'LAST 24 HRS!!' }) {
+  const valid = (points || []).filter(p => p && typeof p.v === 'number' && Number.isFinite(p.v))
+  if (valid.length < 2) return null
+
+  const W = 300, H = 40
+  let rawMin = Infinity, rawMax = -Infinity, lastV = 0
+  for (const p of valid) {
+    if (p.v < rawMin) rawMin = p.v
+    if (p.v > rawMax) rawMax = p.v
+    lastV = p.v
+  }
+  let min = rawMin, max = rawMax
+  if (min === max) { min -= 1; max += 1 }
+  const pad = (max - min) * 0.05
+  min -= pad; max += pad
+
+  const x = (i) => (i / (valid.length - 1)) * W
+  const y = (v) => H - ((v - min) / (max - min)) * H
+
+  const linePts = valid.map((p, i) => `${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ')
+  const areaPts = `0,${H} ${linePts} ${W},${H}`
+
+  const gid = `sg-${color.replace('#','')}`
+
+  return (
+    <div className="sparkline-wrap" style={{ '--spark-color': color }}>
+      <div className="sparkline-caption">📈 {caption}</div>
+      <svg className="sparkline-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={gid} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%"  stopColor={color} stopOpacity="0.55" />
+            <stop offset="100%" stopColor={color} stopOpacity="0.05" />
+          </linearGradient>
+        </defs>
+        <polygon points={areaPts} fill={`url(#${gid})`} />
+        <polyline points={linePts} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div className="sparkline-meta">
+        <span>lo <strong>{format(rawMin)}{unit}</strong></span>
+        <span>now <strong>{format(lastV)}{unit}</strong></span>
+        <span>hi <strong>{format(rawMax)}{unit}</strong></span>
+      </div>
+    </div>
+  )
+})
+
 // ---- Main App ----
 export default function App() {
   const [data, setData] = useState(null)
@@ -165,7 +221,29 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [countdown, setCountdown] = useState(REFRESH_INTERVAL / 1000)
   const [blink, setBlink] = useState(true)
+  const [history, setHistory] = useState(null)
   const firstLoad = useRef(true)
+
+  const fetchHistory = useCallback(async () => {
+    try {
+      const res = await fetch(HISTORY_URL)
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const json = await res.json()
+      const rows = json.observations ?? []
+      const toPoint = (o, key) => ({ t: o.epoch, v: o?.[key] ?? null })
+      const toMetric = (o, key) => ({ t: o.epoch, v: o?.metric?.[key] ?? null })
+      setHistory({
+        temp:           rows.map(o => toMetric(o, 'tempAvg')),
+        humidity:       rows.map(o => toPoint(o, 'humidityAvg')),
+        windSpeed:      rows.map(o => toMetric(o, 'windspeedAvg')),
+        pressure:       rows.map(o => toMetric(o, 'pressureMax')),
+        precipRate:     rows.map(o => toMetric(o, 'precipRate')),
+        solarRadiation: rows.map(o => toPoint(o, 'solarRadiationHigh')),
+      })
+    } catch (_err) {
+      // history is best-effort; don't pollute main error banner
+    }
+  }, [])
 
   const fetchWeather = useCallback(async () => {
     try {
@@ -194,6 +272,12 @@ export default function App() {
     const interval = setInterval(fetchWeather, REFRESH_INTERVAL)
     return () => clearInterval(interval)
   }, [fetchWeather])
+
+  useEffect(() => {
+    fetchHistory()
+    const interval = setInterval(fetchHistory, HISTORY_INTERVAL)
+    return () => clearInterval(interval)
+  }, [fetchHistory])
 
   useEffect(() => {
     if (!lastUpdated) return
@@ -316,6 +400,9 @@ export default function App() {
               💕 feels like <strong>{m.heatIndex.toFixed(1)}°C</strong> &nbsp;·&nbsp;
               wind chill <strong>{m.windChill.toFixed(1)}°C</strong> 💕
             </div>
+            {history && (
+              <Sparkline points={history.temp} color="#FF69B4" unit="°C" format={fmt1} />
+            )}
           </div>
         )}
 
@@ -328,6 +415,9 @@ export default function App() {
               <div className="card-value">{obs.humidity.toFixed(0)}<span className="card-unit">%</span></div>
               <RainDrops humidity={obs.humidity} />
               <div className="card-sub">dew point: {m.dewpt.toFixed(1)}°C 🌫️</div>
+              {history && (
+                <Sparkline points={history.humidity} color="#FF6EC7" unit="%" format={fmt0} />
+              )}
             </div>
 
             <div className="metric-card card-cyan" onMouseEnter={sfxHover}>
@@ -340,6 +430,9 @@ export default function App() {
                   <div>gust: <strong>{m.windGust.toFixed(1)} km/h</strong></div>
                 </div>
               </div>
+              {history && (
+                <Sparkline points={history.windSpeed} color="#00E5FF" unit=" km/h" format={fmt1} />
+              )}
             </div>
 
             <div className="metric-card card-lavender" onMouseEnter={sfxHover}>
@@ -357,6 +450,9 @@ export default function App() {
               <div className="card-sub">
                 {m.pressure > 1020 ? '😊 HIGH PRESSURE' : m.pressure > 1000 ? '😐 NORMAL' : '😟 LOW PRESSURE'}
               </div>
+              {history && (
+                <Sparkline points={history.pressure} color="#C8A2FF" unit=" hPa" format={fmt0} />
+              )}
             </div>
 
             <div
@@ -386,6 +482,9 @@ export default function App() {
                   : obs.solarRadiation > 50  ? '⛅ PARTLY CLOUDY'
                   : '🌥️ CLOUDY DAY'}
               </div>
+              {history && (
+                <Sparkline points={history.solarRadiation} color="#FFD700" unit=" W/m²" format={fmt0} />
+              )}
             </div>
 
             <div className="metric-card card-blue" onMouseEnter={sfxHover}>
@@ -393,6 +492,9 @@ export default function App() {
               <div className="card-value">{m.precipRate.toFixed(2)}<span className="card-unit"> mm/h</span></div>
               <Umbrellas precip={m.precipRate} />
               <div className="card-sub">total today: <strong>{m.precipTotal.toFixed(2)} mm</strong> 💦</div>
+              {history && (
+                <Sparkline points={history.precipRate} color="#64B4FF" unit=" mm/h" format={fmt2} />
+              )}
             </div>
 
           </div>
