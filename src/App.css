@@ -64,12 +64,23 @@ body {
   100% { opacity: 0; transform: translate(-50%, -80%) scale(0.3); }
 }
 
-/* ---- STARFIELD ---- */
+/* ---- BACKGROUND ---- */
 .app {
   min-height: 100vh;
-  background: radial-gradient(ellipse at top, #FF69B4 0%, #9B59B6 30%, #4B0082 60%, #1A0033 100%);
+  background-image: url('/assets/main-background.png');
+  background-repeat: repeat;
+  background-size: 143px 141px;
   position: relative;
   overflow-x: hidden;
+}
+/* Tinted overlay so our dark UI reads against the gingham */
+.app::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at top, rgba(255,105,180,0.55) 0%, rgba(155,89,182,0.6) 30%, rgba(75,0,130,0.72) 60%, rgba(26,0,51,0.85) 100%);
+  pointer-events: none;
+  z-index: 0;
 }
 .stars {
   position: fixed;
@@ -101,6 +112,54 @@ body {
 @keyframes bounce-corner {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50%       { transform: translateY(-8px) rotate(10deg); }
+}
+
+/* ---- FLOAT MASCOTS ---- */
+.float-fish {
+  position: fixed;
+  bottom: 60px;
+  left: 12px;
+  width: 110px;
+  z-index: 5;
+  animation: fish-bob 3s ease-in-out infinite;
+  filter: drop-shadow(0 4px 12px rgba(255,105,180,0.5));
+  pointer-events: none;
+}
+.float-girl {
+  position: fixed;
+  top: 80px;
+  right: 0;
+  width: 120px;
+  z-index: 5;
+  animation: girl-float 4s ease-in-out infinite;
+  filter: drop-shadow(-4px 4px 12px rgba(75,0,130,0.6));
+  pointer-events: none;
+  opacity: 0.88;
+}
+@keyframes fish-bob {
+  0%,100% { transform: translateY(0) rotate(-3deg); }
+  50%      { transform: translateY(-12px) rotate(3deg); }
+}
+@keyframes girl-float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+/* ---- ANIMATED HR DIVIDER ---- */
+.neocities-hr {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  border: none;
+  background: none;
+  margin: 0;
+}
+.neocities-hr img {
+  height: 20px;
+  width: 100%;
+  object-fit: repeat;
+  image-rendering: pixelated;
 }
 
 /* ---- APP INNER ---- */
@@ -577,6 +636,12 @@ body {
   gap: 8px;
   flex-wrap: wrap;
   justify-content: center;
+}
+.badge-88x31 {
+  height: 28px;
+  width: auto;
+  image-rendering: pixelated;
+  border: 1px solid rgba(255,255,255,0.3);
 }
 .badge {
   width: 80px;
