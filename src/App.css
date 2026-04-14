@@ -1,0 +1,232 @@
+.app {
+  min-height: 100vh;
+  transition: background 2s ease;
+  color: #fff;
+}
+
+.app-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.location {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.location-icon {
+  font-size: 1.4rem;
+  margin-top: 2px;
+}
+
+.location-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+.location-sub {
+  font-size: 0.78rem;
+  opacity: 0.65;
+  margin-top: 2px;
+}
+
+.header-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+
+.obs-time {
+  font-size: 1.1rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.refresh-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-end;
+}
+
+.last-updated,
+.countdown {
+  font-size: 0.72rem;
+  opacity: 0.55;
+}
+
+.loading-dot {
+  font-size: 0.8rem;
+  opacity: 0.6;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 12px 0 8px;
+}
+
+.hero-temp {
+  font-size: clamp(4rem, 18vw, 7rem);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-shadow: 0 4px 24px rgba(0,0,0,0.3);
+}
+
+.hero-meta {
+  font-size: 0.9rem;
+  opacity: 0.7;
+  margin-top: 8px;
+}
+
+/* Error */
+.error-banner {
+  background: rgba(255, 80, 80, 0.2);
+  border: 1px solid rgba(255, 80, 80, 0.4);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.85rem;
+  backdrop-filter: blur(8px);
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+/* Metric Card */
+.metric-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transition: background 0.2s;
+}
+
+.metric-card:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.metric-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.metric-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.metric-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.65;
+}
+
+.metric-value {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+}
+
+.metric-number {
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.metric-unit {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.metric-sub {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  margin-top: 2px;
+}
+
+.metric-na {
+  font-size: 1.6rem;
+  opacity: 0.4;
+}
+
+/* Wind arrow */
+.wind-arrow {
+  display: inline-block;
+  font-size: 1rem;
+  transition: transform 0.6s ease;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  font-size: 0.7rem;
+  opacity: 0.35;
+  margin-top: 8px;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .app-inner {
+    padding: 16px 12px 32px;
+    gap: 16px;
+  }
+  .header {
+    flex-direction: column;
+  }
+  .header-right {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .metric-card {
+    padding: 14px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .metric-number {
+    font-size: 1.5rem;
+  }
+}
