@@ -16,6 +16,8 @@ const HISTORY_URL =
 const REFRESH_INTERVAL = 60_000
 const HISTORY_INTERVAL = 5 * 60_000
 
+const ASSET = (p) => `${import.meta.env.BASE_URL}${p}`
+
 const fmt0 = (v) => v.toFixed(0)
 const fmt1 = (v) => v.toFixed(1)
 const fmt2 = (v) => v.toFixed(2)
@@ -342,12 +344,12 @@ export default function App() {
       <div className="corner corner-br">🌸</div>
 
       {/* Floating mascots from phantasmagorya.neocities.org */}
-      <img src="/assets/main-float2.png" className="float-fish" alt="DJ fish mascot" />
-      <img src="/assets/main-float1.png" className="float-girl" alt="decorative character" />
+      <img src={ASSET('assets/main-float2.png')} className="float-fish" alt="DJ fish mascot" />
+      <img src={ASSET('assets/main-float1.png')} className="float-girl" alt="decorative character" />
 
       <div className="app-inner">
 
-        <div className="neocities-hr"><img src="/assets/updates-hr.gif" alt="" /></div>
+        <div className="neocities-hr"><img src={ASSET('assets/updates-hr.gif')} alt="" /></div>
         <Marquee>
           🌸 WELCOME TO BRENDA'S TOTALLY OFFICIAL WEATHER PAGE!! 🌸 &nbsp;&nbsp;&nbsp;
           🌈 UPDATED EVERY 60 SECONDS OMGGGG 🌈 &nbsp;&nbsp;&nbsp;
@@ -500,7 +502,7 @@ export default function App() {
           </div>
         )}
 
-        <div className="neocities-hr"><img src="/assets/updates-hr.gif" alt="" /></div>
+        <div className="neocities-hr"><img src={ASSET('assets/updates-hr.gif')} alt="" /></div>
         <VisitorCounter count={VISITOR_COUNT + (obs ? Math.round(obs.epoch % 9999) : 0)} />
 
         <footer className="footer">
@@ -513,7 +515,7 @@ export default function App() {
             </div>
           </div>
           <div className="badges">
-            <img src="/assets/button.png" alt="pieces of wonderland" className="badge-88x31" title="pieces of wonderland — our fave neocities site!!" />
+            <img src={ASSET('assets/button.png')} alt="pieces of wonderland" className="badge-88x31" title="pieces of wonderland — our fave neocities site!!" />
             <div className="badge badge-netscape">Netscape<br/>Navigator</div>
             <div className="badge badge-frontpage">Made with<br/>FrontPage 97</div>
             <div className="badge badge-gif">Best viewed<br/>800×600</div>
